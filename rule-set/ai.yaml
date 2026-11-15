@@ -30,6 +30,7 @@ payload:
     - production-openaicom-storage.azureedge.net
     - +.windsurf.build
     - +.meta.ai
+    - +.meta.com
     - +.sora.com
     - +.cohere.com
     - +.copilot-stg.com
@@ -47,6 +48,12 @@ payload:
     - +.metaaivm.com
     - +.metaaiusercontent.com
     - +.muse.ai
+    - production.museai.com
+    - connect.facebook.net
+    - meta-ohttp-config-prod.fastly-edge.com
+    - meta-ohttp-relay-prod.fastly-edge.com
+    - +.facebook.com
+    - +.fbcdn.net
     - +.agentclientprotocol.com
     - +.anythingllm.com
     - +.arena.ai
