@@ -1,0 +1,102 @@
+name: Bi-Weekly Sync Rulesets & AdBlock
+
+on:
+  schedule:
+    # Weekly trigger at Sunday 19:00 UTC (Monday 03:00 CST), gated to every 2 weeks (14 days)
+    - cron: '0 19 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-rules
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check bi-weekly schedule gate
+        id: gate
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            EPOCH_WEEK=$(( $(date -u +%s) / 604800 ))
+            echo "epoch_week=${EPOCH_WEEK}"
+            if [ $(( EPOCH_WEEK % 2 )) -ne 0 ]; then
+              echo "Off-week for bi-weekly schedule, skipping."
+              echo "should_run=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          fi
+          echo "should_run=true" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout repository
+        if: steps.gate.outputs.should_run == 'true'
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        if: steps.gate.outputs.should_run == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Download Mihomo compiler binary
+        if: steps.gate.outputs.should_run == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          DOWNLOAD_URL=$(curl -fsSL \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            -H "Accept: application/vnd.github+json" \
+            https://api.github.com/repos/MetaCubeX/mihomo/releases/latest \
+            | python3 -c '
+          import json, re, sys
+          data = json.load(sys.stdin)
+          assets = data.get("assets", [])
+          preferred = [
+              r"^mihomo-linux-amd64-v1-v[0-9].*\.gz$",
+              r"^mihomo-linux-amd64-v[0-9].*\.gz$",
+              r"^mihomo-linux-amd64-compatible-v[0-9].*\.gz$",
+          ]
+          for pat in preferred:
+              for a in assets:
+                  name = a.get("name", "")
+                  if re.match(pat, name) and "go120" not in name and "go122" not in name:
+                      print(a["browser_download_url"])
+                      sys.exit(0)
+          sys.exit(1)
+          ')
+          echo "Downloading: ${DOWNLOAD_URL}"
+          curl -fsSL "$DOWNLOAD_URL" -o /tmp/mihomo.gz
+          gunzip -f /tmp/mihomo.gz
+          chmod +x /tmp/mihomo
+          /tmp/mihomo -v
+
+      - name: Sync upstream AdBlock & Rulesets and compile MRS
+        if: steps.gate.outputs.should_run == 'true'
+        run: python3 scripts/update_all.py --mihomo /tmp/mihomo
+
+      - name: Commit and push updated rules
+        if: steps.gate.outputs.should_run == 'true'
+        id: commit
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add adblock/ rule-set/ rule-set-mrs/
+          if git diff --cached --quiet; then
+            echo "No changes detected."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          DATE_STR=$(date -u '+%Y-%m-%d')
+          git commit -m "chore: sync upstream rulesets and anti-AD (${DATE_STR})"
+          git push origin HEAD:master
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Purge jsDelivr CDN cache for AdBlock
+        if: steps.gate.outputs.should_run == 'true' && steps.commit.outputs.changed == 'true'
+        run: |
+          curl -fsSL "https://purge.jsdelivr.net/gh/closingheart/ruleofclosing@master/adblock/adblock-for-dnsmasq.conf" || true
