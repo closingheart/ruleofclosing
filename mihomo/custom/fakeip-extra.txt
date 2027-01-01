@@ -1,0 +1,10 @@
+# Tailscale & EasyTier 真实 IP 放行（合并入 fakeip-filter.mrs）
++.tailscale.com
++.tailscale.io
++.ts.net
++.easytier.cn
++.easytier.top
+et1.fuis.top
+225284.xyz
+et.sumnight.top
+et-cn-02.kivotos.online

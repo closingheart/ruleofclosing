@@ -3,8 +3,9 @@
 
 Syncs:
   1. adblock/adblock-for-dnsmasq.conf from privacy-protection-tools/anti-AD
-  2. 20 Mihomo rulesets (rule-set/*.yaml -> rule-set-mrs/*.mrs) while preserving
-     all custom rules & pruning rules defined in ClashMeta/Readme.md and custom/.
+  2. 19 Mihomo rulesets (18 domain/ipcidr compiled to mihomo/mrs/*.mrs +
+     1 classical YAML mihomo/yaml/p2p_direct.yaml) while preserving all custom
+     rules & pruning rules defined in mihomo/custom/.
 """
 
 from __future__ import annotations
@@ -21,12 +22,13 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-RULE_SET_DIR = ROOT / "rule-set"
-MRS_DIR = ROOT / "rule-set-mrs"
+MIHOMO_DIR = ROOT / "mihomo"
+RULE_SET_DIR = MIHOMO_DIR / "yaml"
+MRS_DIR = MIHOMO_DIR / "mrs"
+CUSTOM_DIR = MIHOMO_DIR / "custom"
 ADBLOCK_DIR = ROOT / "adblock"
-CUSTOM_DIR = ROOT / "custom"
 
-USER_AGENT = "ruleofclosing-sync/1.0 (+https://github.com/closingheart/ruleofclosing)"
+USER_AGENT = "ruleofclosing-sync/1.1 (+https://github.com/closingheart/ruleofclosing)"
 
 ADBLOCK_URLS = [
     "https://raw.githubusercontent.com/privacy-protection-tools/anti-AD/master/adblock-for-dnsmasq.conf",
@@ -42,32 +44,31 @@ META_GEOIP = "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/he
 @dataclass(frozen=True)
 class RuleDef:
     name: str
-    behavior: str  # domain | ipcidr
-    kind: str      # remote | list | custom
+    behavior: str  # domain | ipcidr | classical
+    kind: str      # remote | list | custom | custom_yaml
     url: str = ""
 
 
 RULE_DEFS: list[RuleDef] = [
-    RuleDef("fakeip-filter",   "domain", "list",   "https://raw.githubusercontent.com/DustinWin/ruleset_geodata/refs/heads/mihomo-ruleset/fakeip-filter.list"),
-    RuleDef("reject",          "domain", "remote", f"{META_GEOSITE}/category-ads-all.yaml"),
-    RuleDef("ai",              "domain", "remote", f"{META_GEOSITE}/category-ai-!cn.yaml"),
-    RuleDef("bilibili",        "domain", "remote", f"{META_GEOSITE}/bilibili.yaml"),
-    RuleDef("bilibili_ip",     "ipcidr", "custom"),
-    RuleDef("games",           "domain", "remote", f"{META_GEOSITE}/category-games.yaml"),
-    RuleDef("onedrive",        "domain", "remote", f"{META_GEOSITE}/onedrive.yaml"),
-    RuleDef("ehgallery",       "domain", "custom"),
-    RuleDef("summonerswar",    "domain", "custom"),
-    RuleDef("telegram_domain", "domain", "remote", f"{META_GEOSITE}/telegram.yaml"),
-    RuleDef("telegram_ip",     "ipcidr", "remote", f"{META_GEOIP}/telegram.yaml"),
-    RuleDef("github",          "domain", "remote", f"{META_GEOSITE}/github.yaml"),
-    RuleDef("google",          "domain", "remote", f"{META_GEOSITE}/google.yaml"),
-    RuleDef("microsoft",       "domain", "remote", f"{META_GEOSITE}/microsoft.yaml"),
-    RuleDef("apple",           "domain", "remote", f"{META_GEOSITE}/apple.yaml"),
-    RuleDef("paypal",          "domain", "remote", f"{META_GEOSITE}/paypal.yaml"),
-    RuleDef("proxy",           "domain", "remote", f"{META_GEOSITE}/geolocation-!cn.yaml"),
-    RuleDef("gfw",             "domain", "remote", f"{META_GEOSITE}/gfw.yaml"),
-    RuleDef("direct",          "domain", "remote", f"{META_GEOSITE}/cn.yaml"),
-    RuleDef("cn_ip",           "ipcidr", "remote", f"{META_GEOIP}/cn.yaml"),
+    RuleDef("fakeip-filter",   "domain",    "list",        "https://raw.githubusercontent.com/DustinWin/ruleset_geodata/refs/heads/mihomo-ruleset/fakeip-filter.list"),
+    RuleDef("p2p_direct",      "classical", "custom_yaml"),
+    RuleDef("reject",          "domain",    "remote",      f"{META_GEOSITE}/category-ads-all.yaml"),
+    RuleDef("ai",              "domain",    "remote",      f"{META_GEOSITE}/category-ai-!cn.yaml"),
+    RuleDef("games",           "domain",    "remote",      f"{META_GEOSITE}/category-games.yaml"),
+    RuleDef("onedrive",        "domain",    "remote",      f"{META_GEOSITE}/onedrive.yaml"),
+    RuleDef("ehgallery",       "domain",    "custom"),
+    RuleDef("lightnovel",      "domain",    "custom"),
+    RuleDef("telegram_domain", "domain",    "remote",      f"{META_GEOSITE}/telegram.yaml"),
+    RuleDef("telegram_ip",     "ipcidr",    "remote",      f"{META_GEOIP}/telegram.yaml"),
+    RuleDef("github",          "domain",    "remote",      f"{META_GEOSITE}/github.yaml"),
+    RuleDef("google",          "domain",    "remote",      f"{META_GEOSITE}/google.yaml"),
+    RuleDef("microsoft",       "domain",    "remote",      f"{META_GEOSITE}/microsoft.yaml"),
+    RuleDef("apple",           "domain",    "remote",      f"{META_GEOSITE}/apple.yaml"),
+    RuleDef("paypal",          "domain",    "remote",      f"{META_GEOSITE}/paypal.yaml"),
+    RuleDef("proxy",           "domain",    "remote",      f"{META_GEOSITE}/geolocation-!cn.yaml"),
+    RuleDef("gfw",             "domain",    "remote",      f"{META_GEOSITE}/gfw.yaml"),
+    RuleDef("direct",          "domain",    "remote",      f"{META_GEOSITE}/cn.yaml"),
+    RuleDef("cn_ip",           "ipcidr",    "remote",      f"{META_GEOIP}/cn.yaml"),
 ]
 
 PRUNE_REGEX = {
@@ -188,6 +189,7 @@ def main() -> int:
 
     ai_extra = read_list_file(CUSTOM_DIR / "ai-extra.txt")
     discord_rules = read_list_file(CUSTOM_DIR / "discord-to-ai.txt")
+    fakeip_extra = read_list_file(CUSTOM_DIR / "fakeip-extra.txt")
     discord_lower = {r.lower() for r in discord_rules}
 
     ad_status, ad_count, ad_kb = sync_adblock()
@@ -209,6 +211,10 @@ def main() -> int:
             if not yaml_path.is_file():
                 raise RuntimeError(f"Custom ruleset missing: {yaml_path}")
             dl_status = "Custom (kept)"
+        elif rdef.kind == "custom_yaml":
+            if not yaml_path.is_file() or yaml_path.stat().st_size == 0:
+                raise RuntimeError(f"Custom YAML ruleset missing or empty: {yaml_path}")
+            dl_status = "Custom YAML"
         elif rdef.kind == "list":
             content, err = fetch_text([rdef.url])
             if content is not None:
@@ -235,11 +241,30 @@ def main() -> int:
             else:
                 raise RuntimeError(f"Failed to fetch {rdef.name}: {err}")
 
-        # Post-processing per README custom rules
-        if rdef.name == "ai":
-            upstream_items = extract_yaml_payload(yaml_path.read_text(encoding="utf-8-sig"))
+        # Post-processing per custom rules
+        if rdef.name == "fakeip-filter" and fakeip_extra:
+            existing_items = extract_yaml_payload(yaml_path.read_text(encoding="utf-8-sig"))
             seen: set[str] = set()
             merged: list[str] = []
+            for item in existing_items:
+                key = item.lower()
+                if key not in seen:
+                    seen.add(key)
+                    merged.append(item)
+            added_extra = 0
+            for item in fakeip_extra:
+                key = item.lower()
+                if key not in seen:
+                    seen.add(key)
+                    merged.append(item)
+                    added_extra += 1
+            yaml_path.write_text(format_yaml_payload(merged, indent="  "), encoding="utf-8", newline="\n")
+            notes.append(f"+fakeip-extra={added_extra}")
+
+        elif rdef.name == "ai":
+            upstream_items = extract_yaml_payload(yaml_path.read_text(encoding="utf-8-sig"))
+            seen = set()
+            merged = []
 
             def add_many(seq: list[str]) -> int:
                 added = 0
@@ -293,8 +318,10 @@ def main() -> int:
                 yaml_path.write_text("\n".join(kept_lines) + "\n", encoding="utf-8", newline="\n")
                 notes.append(f"-discord={removed}")
 
-        # Compile MRS
-        if args.skip_compile:
+        # Compile MRS (classical custom_yaml rulesets are served directly as YAML)
+        if rdef.kind == "custom_yaml":
+            compile_status = "N/A (yaml)"
+        elif args.skip_compile:
             compile_status = "Skipped"
         else:
             try:
@@ -305,11 +332,11 @@ def main() -> int:
                 failed = True
 
         yaml_kb = yaml_path.stat().st_size / 1024 if yaml_path.is_file() else 0.0
-        mrs_kb = mrs_path.stat().st_size / 1024 if mrs_path.is_file() else 0.0
+        mrs_kb_str = f"{mrs_path.stat().st_size / 1024:.1f} KB" if (rdef.kind != "custom_yaml" and mrs_path.is_file()) else "-"
         note_str = "; ".join(notes) if notes else "-"
-        print(f"[{rdef.name:15s}] {dl_status:16s} | compile={compile_status:4s} | yaml={yaml_kb:7.1f}KB | mrs={mrs_kb:6.1f}KB | {note_str}")
+        print(f"[{rdef.name:15s}] {dl_status:16s} | compile={compile_status:10s} | yaml={yaml_kb:7.1f}KB | mrs={mrs_kb_str:>8s} | {note_str}")
         rows.append(
-            f"| `{rdef.name}` | `{rdef.behavior}` | {dl_status} | {compile_status} | {yaml_kb:.1f} KB | {mrs_kb:.1f} KB | {note_str} |"
+            f"| `{rdef.name}` | `{rdef.behavior}` | {dl_status} | {compile_status} | {yaml_kb:.1f} KB | {mrs_kb_str} | {note_str} |"
         )
 
     summary_lines = [

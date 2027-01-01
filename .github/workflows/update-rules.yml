@@ -85,7 +85,7 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add adblock/ rule-set/ rule-set-mrs/
+          git add adblock/ mihomo/yaml/ mihomo/mrs/
           if git diff --cached --quiet; then
             echo "No changes detected."
             echo "changed=false" >> "$GITHUB_OUTPUT"
@@ -96,7 +96,9 @@ jobs:
           git push origin HEAD:master
           echo "changed=true" >> "$GITHUB_OUTPUT"
 
-      - name: Purge jsDelivr CDN cache for AdBlock
+      - name: Purge jsDelivr CDN cache for key rulesets
         if: steps.gate.outputs.should_run == 'true' && steps.commit.outputs.changed == 'true'
         run: |
           curl -fsSL "https://purge.jsdelivr.net/gh/closingheart/ruleofclosing@master/adblock/adblock-for-dnsmasq.conf" || true
+          curl -fsSL "https://purge.jsdelivr.net/gh/closingheart/ruleofclosing@master/mihomo/mrs/fakeip-filter.mrs" || true
+          curl -fsSL "https://purge.jsdelivr.net/gh/closingheart/ruleofclosing@master/mihomo/yaml/p2p_direct.yaml" || true

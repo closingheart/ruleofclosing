@@ -1,0 +1,23 @@
+# Discord 移入 AI 策略组（每次同步上游后自动加入 mihomo/yaml/ai.yaml，并从 proxy.yaml / gfw.yaml 剔除）
+discord-attachments-uploads-prd.storage.googleapis.com
++.discord-activities.com
++.discord.co
++.discord.com
++.discord.design
++.discord.dev
++.discord.gg
++.discord.gift
++.discord.gifts
++.discord.media
++.discord.new
++.discord.store
++.discord.tools
++.discordactivities.com
++.discordapp.com
++.discordapp.io
++.discordapp.net
++.discordcdn.com
++.discordmerch.com
++.discordpartygames.com
++.discordsays.com
++.discordstatus.com

@@ -1,0 +1,18 @@
+payload:
+  # === Tailscale：仅直连 MagicDNS、Tailnet 网段、WireGuard P2P 与 UDP STUN ===
+  # 注：tailscale.com / tailscale.io 的 TCP 443 仍由 proxy.yaml 走低延迟代理
+  - DOMAIN-SUFFIX,ts.net
+  - IP-CIDR,100.64.0.0/10,no-resolve
+  - DST-PORT,41641
+  - AND,((NETWORK,UDP),(DST-PORT,3478))
+
+  # === EasyTier：域名、虚拟网段、协议端口与中继节点 ===
+  - DOMAIN-SUFFIX,easytier.cn
+  - DOMAIN-SUFFIX,easytier.top
+  - IP-CIDR,10.88.88.0/24,no-resolve
+  - DST-PORT,11010
+  - DST-PORT,11011
+  - DOMAIN,et1.fuis.top
+  - DOMAIN,225284.xyz
+  - DOMAIN,et.sumnight.top
+  - DOMAIN,et-cn-02.kivotos.online

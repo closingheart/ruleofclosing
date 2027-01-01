@@ -1,0 +1,10 @@
+# Meta AI / Muse 强制保底规则（每次同步上游后自动并入 mihomo/yaml/ai.yaml）
++.meta.ai
++.meta.com
++.muse.ai
+production.museai.com
+connect.facebook.net
+meta-ohttp-config-prod.fastly-edge.com
+meta-ohttp-relay-prod.fastly-edge.com
++.facebook.com
++.fbcdn.net
