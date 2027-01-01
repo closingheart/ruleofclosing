@@ -12,8 +12,6 @@ payload:
   - IP-CIDR,10.88.88.0/24,no-resolve
   - DST-PORT,11010
   - DST-PORT,11011
-  - DOMAIN,et1.fuis.top
-  - DOMAIN,225284.xyz
-  - DOMAIN,et.sumnight.top
-  - DOMAIN,net.vpspersonxu.xyz
-  - DOMAIN,et-cn-02.kivotos.online
+  - DOMAIN-SUFFIX,225284.xyz
+  - DOMAIN-SUFFIX,net.qicwken.top
+  - DOMAIN-SUFFIX,20091222.xyz

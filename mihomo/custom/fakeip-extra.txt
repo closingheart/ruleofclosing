@@ -4,8 +4,6 @@
 +.ts.net
 +.easytier.cn
 +.easytier.top
-et1.fuis.top
-225284.xyz
-et.sumnight.top
-net.vpspersonxu.xyz
-et-cn-02.kivotos.online
++.225284.xyz
++.net.qicwken.top
++.20091222.xyz
