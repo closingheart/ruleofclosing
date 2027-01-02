@@ -102,3 +102,4 @@ jobs:
           curl -fsSL "https://purge.jsdelivr.net/gh/closingheart/ruleofclosing@master/adblock/adblock-for-dnsmasq.conf" || true
           curl -fsSL "https://purge.jsdelivr.net/gh/closingheart/ruleofclosing@master/mihomo/mrs/fakeip-filter.mrs" || true
           curl -fsSL "https://purge.jsdelivr.net/gh/closingheart/ruleofclosing@master/mihomo/yaml/p2p_direct.yaml" || true
+          curl -fsSL "https://purge.jsdelivr.net/gh/closingheart/ruleofclosing@master/mihomo/yaml/vae.yaml" || true

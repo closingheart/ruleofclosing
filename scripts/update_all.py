@@ -3,9 +3,9 @@
 
 Syncs:
   1. adblock/adblock-for-dnsmasq.conf from privacy-protection-tools/anti-AD
-  2. 19 Mihomo rulesets (18 domain/ipcidr compiled to mihomo/mrs/*.mrs +
-     1 classical YAML mihomo/yaml/p2p_direct.yaml) while preserving all custom
-     rules & pruning rules defined in mihomo/custom/.
+  2. 20 Mihomo rulesets (18 domain/ipcidr compiled to mihomo/mrs/*.mrs +
+     2 classical YAML: mihomo/yaml/p2p_direct.yaml & vae.yaml) while preserving
+     all custom rules & pruning rules defined in mihomo/custom/.
 """
 
 from __future__ import annotations
@@ -58,6 +58,7 @@ RULE_DEFS: list[RuleDef] = [
     RuleDef("onedrive",        "domain",    "remote",      f"{META_GEOSITE}/onedrive.yaml"),
     RuleDef("ehgallery",       "domain",    "custom"),
     RuleDef("lightnovel",      "domain",    "custom"),
+    RuleDef("vae",             "classical", "custom_yaml"),
     RuleDef("telegram_domain", "domain",    "remote",      f"{META_GEOSITE}/telegram.yaml"),
     RuleDef("telegram_ip",     "ipcidr",    "remote",      f"{META_GEOIP}/telegram.yaml"),
     RuleDef("github",          "domain",    "remote",      f"{META_GEOSITE}/github.yaml"),

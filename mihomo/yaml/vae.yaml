@@ -1,0 +1,8 @@
+payload:
+  # 自定义代理规则集（classical YAML，不编译 .mrs，便于后续手动增删）
+  # 常用规则示例：
+  #   - DOMAIN,example.com
+  #   - DOMAIN-SUFFIX,example.com
+  #   - DOMAIN-KEYWORD,keyword
+  #   - IP-CIDR,1.2.3.4/32,no-resolve
+  - DOMAIN-SUFFIX,worldapart.cfnav.me
